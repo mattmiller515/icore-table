@@ -10,12 +10,10 @@ const statusOptions: ClaimStatus[] = [
 ];
 
 export const Filter = ({
-  nameFilter,
   statusFilter,
   onNameFilterChange,
   onStatusFilterChange,
 }: {
-  nameFilter: string;
   statusFilter: string;
   onNameFilterChange: (value: string) => void;
   onStatusFilterChange: (value: string) => void;
@@ -23,7 +21,6 @@ export const Filter = ({
   return (
     <div className="flex items-center gap-4 py-4">
       <TextInput
-        value={nameFilter}
         onChange={(value: string) => onNameFilterChange(value)}
         placeholder="Search by name..."
         icon={<Search className="w-4 h-4 text-gray-400" />}

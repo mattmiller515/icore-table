@@ -1,7 +1,7 @@
 "use client";
 import { ClaimsTableRow } from "./ClaimsTableRow";
 import { Pagination } from "./Pagination";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { Filter } from "./Filter";
 import { useGetClaimsData } from "./hooks";
@@ -32,9 +32,18 @@ export const ClaimsTable = () => {
 
   const { claimsData, isLoading } = useGetClaimsData();
 
+  const nameFilterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
   const handleNameFilterChange = (value: string) => {
-    setNameFilter(value);
-    setCurrentPage(1);
+    if (nameFilterDebounceRef.current) {
+      clearTimeout(nameFilterDebounceRef.current);
+    }
+    nameFilterDebounceRef.current = setTimeout(() => {
+      setNameFilter(value);
+      setCurrentPage(1);
+    }, 500);
   };
 
   const handleStatusFilterChange = (value: string) => {
@@ -70,7 +79,7 @@ export const ClaimsTable = () => {
 
     if (!sortColumn) return filteredData;
 
-    return [...filteredData].sort((record1, record2) => {
+    const sortedData = [...filteredData].sort((record1, record2) => {
       let comparison = 0;
 
       switch (sortColumn) {
@@ -97,13 +106,15 @@ export const ClaimsTable = () => {
 
       return sortDirection === "asc" ? comparison : -comparison;
     });
+
+    return sortedData;
   }, [claimsData, sortColumn, sortDirection, nameFilter, statusFilter]);
 
   const totalPages = Math.ceil(filteredAndSortedData.length / currentPageSize);
 
   const displayedData = filteredAndSortedData.slice(
     (currentPage - 1) * currentPageSize,
-    currentPage * currentPageSize
+    currentPage * currentPageSize,
   );
 
   const onPageChange = (page: number) => {
@@ -150,7 +161,6 @@ export const ClaimsTable = () => {
   return (
     <div>
       <Filter
-        nameFilter={nameFilter}
         statusFilter={statusFilter}
         onNameFilterChange={handleNameFilterChange}
         onStatusFilterChange={handleStatusFilterChange}
