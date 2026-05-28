@@ -1,4 +1,4 @@
-# ICore Table
+# Patient Table
 
 ## Local Dev
 

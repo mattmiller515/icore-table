@@ -32,6 +32,7 @@ export const Filter = ({
         options={statusOptions}
         value={statusFilter}
         onChange={(value: string) => onStatusFilterChange(value)}
+        placeholder="Select status..."
       />
     </div>
   );
